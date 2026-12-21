@@ -1,219 +1,57 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>AoE J2ME Prototip</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Empire 1997 Classic</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  body {
-    margin: 0; background: #141812; color: #f1ecd8;
-    font-family: system-ui, -apple-system, sans-serif;
-    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
-  }
-  .hud {
-    width: 100%; max-width: 440px; padding: 8px 10px;
-    background: #232a1d; border-bottom: 2px solid #594b2d;
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: 13px;
-  }
-  canvas {
-    width: 100%; max-width: 440px; height: auto; aspect-ratio: 4 / 3;
-    background: #2d5a27; border: 2px solid #594b2d; display: block;
-  }
-  .actions {
-    width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 6px; padding: 8px; background: #1b2017;
-  }
-  button.act {
-    padding: 9px 6px; font-size: 12px; font-weight: 700;
-    background: #3d3422; color: #fff3cf; border: 1px solid #8a7342; border-radius: 6px;
-  }
-  button.act:active { background: #6b5936; }
-  .keypad {
-    width: 100%; max-width: 440px; display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 6px; padding: 4px 8px 14px;
-  }
-  button.key {
-    padding: 12px 0; font-size: 15px; font-weight: 800;
-    background: #262b33; color: #e8eef7; border: 1px solid #4c5666; border-radius: 8px;
-  }
-  button.key:active { background: #465266; }
-  .msg { width: 100%; max-width: 440px; padding: 0 10px 6px; font-size: 12px; color: #d8cfa8; min-height: 18px; }
-</style>
-</head>
-<body>
-  <div class="hud" id="hud"></div>
-  <canvas id="c" width="320" height="240"></canvas>
-  <div class="msg" id="msg">2/4/6/8 ile imleci gezdir, 5 ile seç/topla/saldır.</div>
-  <div class="actions">
-    <button class="act" onclick="trainVillager()">Köylü (30Y)</button>
-    <button class="act" onclick="trainSoldier()">Asker (40Y 20A)</button>
-    <button class="act" onclick="advanceAge()">Çağ Atla (100Y 80A)</button>
-  </div>
-  <div class="keypad">
-    <button class="key" disabled style="opacity:.25">1</button>
-    <button class="key" onclick="moveCursor(0,-1)">2 ↑</button>
-    <button class="key" disabled style="opacity:.25">3</button>
-    <button class="key" onclick="moveCursor(-1,0)">4 ←</button>
-    <button class="key" onclick="interact()">5 OK</button>
-    <button class="key" onclick="moveCursor(1,0)">6 →</button>
-    <button class="key" disabled style="opacity:.25">7</button>
-    <button class="key" onclick="moveCursor(0,1)">8 ↓</button>
-    <button class="key" disabled style="opacity:.25">9</button>
-  </div>
-<script>
-const COLS = 16, ROWS = 12, TILE = 20;
-const canvas = document.getElementById("c");
-const ctx = canvas.getContext("2d");
-const hud = document.getElementById("hud");
-const msg = document.getElementById("msg");
-
-let state = {
-  food: 60, wood: 50, gold: 40, age: 1,
-  cursor: { x: 2, y: 2 },
-  selected: null,
-  map: [], // 0: çimen, 1: ağaç, 2: altın, 3: merkez, 4: düşman kampı
-  units: [] // { id, team: 'p'|'e', type: 'v'|'s', x, y, hp }
-};
-
-function init() {
-  state.map = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const r = Math.random();
-      if (r < 0.14) state.map[y][x] = 1;
-      else if (r < 0.21) state.map[y][x] = 2;
-    }
-  }
-  state.map[2][2] = 3; // Oyuncu merkezi
-  state.map[9][13] = 4; // Düşman kampı
-  state.map[2][1] = 0; state.map[3][2] = 0; state.map[9][12] = 0;
-  state.units = [
-    { id: 1, team: "p", type: "v", x: 3, y: 2, hp: 25 },
-    { id: 2, team: "p", type: "s", x: 2, y: 3, hp: 50 },
-    { id: 3, team: "e", type: "s", x: 12, y: 9, hp: 50 }
-  ];
-  render();
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#17140e;color:#f5dfae;font-family:Georgia,serif;overflow:hidden}
+#game{height:100dvh;display:flex;flex-direction:column}
+#top{
+ height:48px;flex-shrink:0;display:flex;align-items:center;
+ justify-content:space-around;gap:4px;padding:4px;
+ background:linear-gradient(#806342,#382719);
+ border-bottom:4px ridge #c09a5c;font-size:13px;
+ text-shadow:1px 2px #24170c
 }
-
-function log(t) { msg.textContent = t; }
-
-function unitAt(x, y) {
-  return state.units.find(u => u.x === x && u.y === y && u.hp > 0);
+.res{white-space:nowrap}
+#screen{position:relative;flex:1;min-height:0;overflow:hidden;background:#345a2c}
+#world{width:100%;height:100%;display:block;touch-action:none}
+#mini{
+ position:absolute;right:8px;top:8px;width:120px;height:85px;
+ border:3px ridge #b38b4e;background:#202419
 }
-
-function moveCursor(dx, dy) {
-  state.cursor.x = Math.max(0, Math.min(COLS - 1, state.cursor.x + dx));
-  state.cursor.y = Math.max(0, Math.min(ROWS - 1, state.cursor.y + dy));
-  render();
+#bottom{
+ height:112px;flex-shrink:0;display:flex;
+ background:linear-gradient(#755b3a,#302316);
+ border-top:5px ridge #b08b54;
 }
-
-function interact() {
-  const { x, y } = state.cursor;
-  const u = unitAt(x, y);
-  if (u && u.team === "p") {
-    state.selected = u.id;
-    log(u.type === "v" ? "Köylü seçildi. Ağaç/altına veya boş kareye 5 bas." : "Asker seçildi. Düşmana 5 bas.");
-    render();
-    return;
-  }
-  const sel = state.units.find(it => it.id === state.selected && it.hp > 0);
-  if (!sel) { log("Önce kendi birliğini seç."); return; }
-
-  const tile = state.map[y][x];
-  if (u && u.team === "e") {
-    const dmg = (sel.type === "s" ? 18 : 6) + (state.age - 1) * 5;
-    u.hp -= dmg;
-    log(`Saldırı! Düşman HP: ${Math.max(0, u.hp)}`);
-    if (u.hp <= 0) { state.gold += 25; log("Düşman yenildi! +25 altın"); }
-    enemyTurn();
-    render();
-    return;
-  }
-  if (tile === 1 && sel.type === "v") {
-    state.wood += 12; state.map[y][x] = 0; log("Odun toplandı (+12).");
-  } else if (tile === 2 && sel.type === "v") {
-    state.gold += 15; state.map[y][x] = 0; log("Altın toplandı (+15).");
-  } else if (tile === 0 && !unitAt(x, y)) {
-    sel.x = x; sel.y = y;
-    if (sel.type === "v") state.food += 3;
-    log("Birim taşındı.");
-  }
-  enemyTurn();
-  render();
+#info{
+ width:190px;flex-shrink:0;background:#17130e;
+ border-right:3px ridge #947344;padding:6px;font-size:12px;
 }
-
-function trainVillager() {
-  if (state.food < 30) return log("Yeterli yiyecek yok (30Y).");
-  state.food -= 30;
-  state.units.push({ id: Date.now(), team: "p", type: "v", x: 3, y: 2, hp: 25 });
-  log("Yeni köylü üretildi."); render();
+#selectedName{font-weight:bold;color:#f1d18c;font-size:14px}
+#health{height:7px;background:#39271c;margin:6px 0}
+#health div{height:100%;background:#66b84c;width:100%}
+#commands{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}
+button{
+ background:linear-gradient(#94774d,#4b3520);
+ border:2px outset #c6a16b;color:#fff0ca;
+ font-family:Georgia,serif;font-size:11px;padding:4px;
 }
-
-function trainSoldier() {
-  if (state.food < 40 || state.gold < 20) return log("Kaynak eksik (40Y 20A).");
-  state.food -= 40; state.gold -= 20;
-  state.units.push({ id: Date.now(), team: "p", type: "s", x: 2, y: 3, hp: 50 + (state.age - 1) * 15 });
-  log("Yeni asker üretildi."); render();
+button:active{filter:brightness(1.4)}
+#mobile{
+ height:52px;flex-shrink:0;display:flex;gap:4px;
+ padding:4px;background:#251b11;border-top:2px solid #a17b46
 }
-
-function advanceAge() {
-  if (state.age >= 3) return log("Zaten Demir Çağı'ndasın.");
-  if (state.food < 100 || state.gold < 80) return log("Çağ için 100Y ve 80A gerekli.");
-  state.food -= 100; state.gold -= 80; state.age++;
-  log(`Çağ atlandı! Çağ ${state.age}`); render();
+#mobile button{flex:1;font-size:12px}
+#msg{
+ position:absolute;left:8px;bottom:8px;padding:6px 10px;
+ background:#17130ddd;border:1px solid #a17d48;
+ color:#ffe7ae;font-size:12px;pointer-events:none
 }
-
-function enemyTurn() {
-  const enemies = state.units.filter(u => u.team === "e" && u.hp > 0);
-  const players = state.units.filter(u => u.team === "p" && u.hp > 0);
-  if (enemies.length === 0) { log("Zafer! Düşman birliği kalmadı."); return; }
-  enemies.forEach(e => {
-    if (!players.length) return;
-    const target = players[0];
-    const dist = Math.abs(target.x - e.x) + Math.abs(target.y - e.y);
-    if (dist <= 1) { target.hp -= 10; log("Düşman saldırdı! (-10 HP)"); }
-    else {
-      e.x += Math.sign(target.x - e.x);
-      if (unitAt(e.x, e.y)) e.x -= Math.sign(target.x - e.x);
-    }
-  });
-  state.units = state.units.filter(u => u.hp > 0 || u.team === "e");
-}
-
-function render() {
-  const pCount = state.units.filter(u => u.team === "p" && u.hp > 0).length;
-  hud.innerHTML = `
-    <span>🌾 ${state.food}</span>
-    <span>🪵 ${state.wood}</span>
-    <span>🪙 ${state.gold}</span>
-    <span>🏛️ Çağ ${state.age}</span>
-    <span>👥 ${pCount}</span>
-  `;
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const t = state.map[y][x];
-      ctx.fillStyle = (x + y) % 2 === 0 ? "#366b2d" : "#2f5f27";
-      ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
-      if (t === 1) { ctx.fillStyle = "#1b3d17"; ctx.fillRect(x*TILE+4, y*TILE+3, 12, 14); }
-      if (t === 2) { ctx.fillStyle = "#e6be3a"; ctx.beginPath(); ctx.arc(x*TILE+10, y*TILE+10, 5, 0, Math.PI*2); ctx.fill(); }
-      if (t === 3) { ctx.fillStyle = "#4d79c7"; ctx.fillRect(x*TILE+2, y*TILE+2, 16, 16); }
-      if (t === 4) { ctx.fillStyle = "#b83b3b"; ctx.fillRect(x*TILE+2, y*TILE+2, 16, 16); }
-    }
-  }
-  state.units.filter(u => u.hp > 0).forEach(u => {
-    ctx.fillStyle = u.team === "p" ? (u.type === "v" ? "#8fd3ff" : "#2e6bff") : "#ff4d4d";
-    ctx.beginPath();
-    ctx.arc(u.x * TILE + 10, u.y * TILE + 10, u.type === "s" ? 7 : 5, 0, Math.PI * 2);
-    ctx.fill();
-    if (u.id === state.selected) {
-      ctx.strokeStyle = "#fff176"; ctx.lineWidth = 2; ctx.strokeRect(u.x*TILE+1, u.y*TILE+1, 18, 18);
-    }
-  });
-  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
-  ctx.strokeRect(state.cursor.x * TILE + 1, state.cursor.y * TILE + 1, 18, 18);
-}
-init();
-</script>
-</body>
-</html>
+@media(max-width:600px){
+ #info{width:125px;font-size:10px}
+ #commands{grid-template-columns:repeat(2,1fr);padding:4px}
+ #commands button{font-
